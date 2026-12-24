@@ -1,0 +1,8 @@
+// Plays holes with the computer player. node test/spela.js [world|slump|alla] [rounds] [skill]
+const C=require('../js/core.js'),B=require('../js/bana.js'),A=require('../js/ai.js');let H;try{H=require('../js/hal.js')}catch{H=[]}
+function play(w,skill,seed,log){const r=C.rng(seed),s=new C.Sim(w,{n:1,extra:12});let q=0,pen=0,shots=[];while(!s.s.over&&s.s.k<120*400){const b=s.s.b[0];if(b.r&&!b.wt&&!b.d){const n0=b.n,p=new A.Plan(w,b,s.s.k+40,skill,r);while(!p.step(50));const e=p.pick();s.run(e.k);s.add({t:'s',k:e.k,p:0,q:q++,a:e.a,w:e.w,c:e.c,s:e.s});s.step();shots.push([Math.round(b.x),Math.round(b.y),e.c,e.w,+e.v.toFixed(2)]);do s.step();while(!s.s.over&&!s.s.b[0].r&&s.s.k<120*400);const c=s.s.b[0];if(c.n>n0+1)pen++}else s.step()}
+return{n:s.s.b[0].gone?99:s.s.b[0].n,pen,t:s.s.k/120,co:s.s.b[0].co,shots}}
+module.exports=play;
+if(require.main===module){const [,,what='alla',N=3,sk=3]=process.argv;let bad=0;const L=[];if(what==='slump')for(let i=0;i<+N;i++)L.push(B.slump(1000+i*7919));else H.forEach((h,i)=>{if(what==='alla'||+what===h.t)L.push({...h,i})});
+const t0=Date.now();for(const h of L){const w=B.build(h),n=what==='slump'?2:+N,R=[];for(let i=0;i<n;i++)R.push(play(w,+sk,i*31+5));const a=R.reduce((s,r)=>s+r.n,0)/n,P=B.par(h.p,h.g[0]);const flag=R.some(r=>r.n>20)?'  <<<< går inte':a>w.par+1.2?'  < svår':a<w.par-1.4?'  < lätt':'';if(R.some(r=>r.n>20))bad++;console.log(`${h.i??h.seed} ${h.n} [${h.g[0]}${h.g[1]?.a?'+':''}] par ${w.par} (${P}) snitt ${a.toFixed(1)}: ${R.map(r=>r.n+(r.pen?'p'+r.pen:'')).join(' ')} ${w.w}x${w.h}${flag}`);if(flag.includes('inte')&&process.env.V)console.log(JSON.stringify(R.find(r=>r.n>20).shots.slice(-6)))}
+console.log(L.length+' hål, '+bad+' går inte, '+((Date.now()-t0)/1000).toFixed(1)+' s');process.exitCode=bad?1:0}

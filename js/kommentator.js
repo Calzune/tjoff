@@ -15,7 +15,8 @@ const RAD = {
   knuff:['Oj! {n} sa inte ens förlåt.','Det där var ingen olycka.','{n} öppnade för billek.','Krock! Skriv en skadeanmälan.','{n} behövde visst den platsen.'],
   blot:['Knuffad rakt i vattnet! Brutalt.','Det där blir det snack om i bilen hem.','Vänskapen är härmed pausad.'],
   kant:['{n} testar varje kant. Alla höll.','Kanten fick jobba hårt nu.','Snart har {n} polerat hela kanten.'],
-  duns:['Trädet stod där hela tiden, {n}.','Naturen ett, {n} noll.','{n} hälsade på ett träd.','Barken får men för livet.'],
+  trad:['Trädet stod där hela tiden, {n}.','Naturen ett, {n} noll.','{n} hälsade på ett träd.','{n} beskär träden gratis.','Fåglarna där uppe är inte glada, {n}.'],
+  duns:['Bonk! Det stod faktiskt i vägen, {n}.','Banan ett, {n} noll.','{n} siktade väl inte på den där?','Rakt på. Imponerande på fel sätt.','Där tog det stopp för {n}.'],
   nara:['Så nära! Det gjorde ont ända hit.','En millimeter till och {n} hade varit odräglig.','Någon borde blåsa lite.','Hålet tittade bort.'],
   stopp:['{n} är framme på green. Nu börjar problemen.','Snyggt inspel av {n}!','Där ligger den bra. Misstänkt bra.'],
   etta:['Hole in one! Vi kommer aldrig få höra slutet på det här.','{n} satte den på ett slag! Kolla efter magneter.'],
@@ -35,7 +36,7 @@ const RAD = {
   byt:['Hela havet stormar! Vem är vem?','Alla byter plats. Rättvist? Nej.'],
   hopp:['Där flög {n}!','{n} tog hopptrafiken.'], ror:['Ner i röret och borta!','{n} tog tunnelbanan.'],
   still:['Alla tänker. Det hörs.','Någon får gärna slå snart.','Här händer det grejer. Snart.'] };
-const VIKT = { start:9, jatte:9, etta:10, blot:9, plask:6, plask2:7, lava:6, rymd:6, ute:6, under:8, par:5, over:5, langt:7, upp:6, bomb:6, tomat:5, banan:6, pust:3, knuff:5, sak:3, nara:7, lang:3, kort:4, stopp:3, sand:3, kant:3, duns:3, sist:6, tid:5, djur:5, byt:6, hopp:2, ror:2, still:1 };
+const VIKT = { start:9, jatte:9, etta:10, blot:9, plask:6, plask2:7, lava:6, rymd:6, ute:6, under:8, par:5, over:5, langt:7, upp:6, bomb:6, tomat:5, banan:6, pust:3, knuff:5, sak:3, nara:7, lang:3, kort:4, stopp:3, sand:3, kant:3, duns:3, trad:3, sist:6, tid:5, djur:5, byt:6, hopp:2, ror:2, still:1 };
 let sist = {}, nu = -1e9, sv = 0; // sist: the last line of each kind, so that it is not said twice in a row
 function rad(t, o, h) { // o: n name, b hole, p par. h: a number that is the same on every phone
   const L = RAD[t]; if (!L) return ''; let i = h%L.length; if (sist[t] === i) i = (i+1)%L.length; sist[t] = i; return L[i].replace(/\{(\w)\}/g,(_, k) => o[k] ?? '');

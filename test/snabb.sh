@@ -1,3 +1,3 @@
 #!/bin/sh
-# All worlds at the same time: test/snabb.sh <rounds> <skill>
-cd "$(dirname "$0")/.." ; for t in 0 1 2 3 4 5; do node test/spela.js $t $1 $2 > /tmp/tj$t & done; wait; cat /tmp/tj[0-5]
+# All nine worlds, four at a time: test/snabb.sh <rounds> <skill>
+cd "$(dirname "$0")/.." ; T=$(mktemp -d); printf '%s\n' 0 1 2 3 4 5 6 7 8 | xargs -P 4 -I{} sh -c "node test/spela.js {} ${1:-1} ${2:-3} > $T/{}"; cat $T/*; rm -r "$T"

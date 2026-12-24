@@ -1,7 +1,7 @@
 // Photographs the models in figurer.js into img/bilder.webp and js/bilder.js.  node tools/baka.js <folder with node_modules/three>
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), dev = path.resolve(process.argv[2]), root = path.join(__dirname,'..');
 const PAGE = `<!DOCTYPE html><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
-import { T, FIG, IKON, scen } from '/tools/figurer.js';
+import { T, FIG, IKON, FORD, scen } from '/tools/figurer.js';
 const SS = 3, E = 52*Math.PI/180; // supersampling, camera angle
 const r = new T.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.setClearColor(0,0); r.toneMapping = T.NoToneMapping;
 const shot = (g, px, el, pad, shadow) => { // returns the picture and where the model's foot is in it
@@ -15,6 +15,7 @@ const shot = (g, px, el, pad, shadow) => { // returns the picture and where the 
   r.setSize(w*SS,h*SS,false); r.render(s,cam); const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r.domElement,0,0,w,h); return { k, w, h, ax:-a*px, ay:(d+h/px)*px };
 };
 window.go = async () => { const L = [], PX = 2.3; for (const [n,q] of Object.entries(FIG)) for (let v = 0; v < (q.v||1); v++) { const id = q.v ? n+v : n; L.push({ id, ...shot(scen(q.f,v),PX,E,2,false) }); if (n !== 'lada') { const s = shot(scen(q.f,v),PX/2,E,6,true); L.push({ id:'_'+id, ...s }); } }
+  for (const [n,f] of Object.entries(FORD)) for (let v = 0; v < 5; v++) { const g = () => { const q = scen(f), h = new T.Group(); q.rotation.y = [0,-1,-2,1,2][v]*Math.PI/4; h.add(q); return h; }; L.push({ id:'f_'+n+v, ...shot(g(),PX,E,2,false) }); } // right, down right, down, up right, up
   for (const [n,f] of Object.entries(IKON)) { const g = scen(f), b = new T.Box3().setFromObject(g).getSize(new T.Vector3()); L.push({ id:'i_'+n, ...shot(g,112/Math.max(b.x,b.y),.28,.6,false) }); }
   L.sort((a, b) => b.h-a.h); const W = 2048; let x = 0, y = 0, rh = 0; for (const s of L) { if (x+s.w+2 > W) { x = 0; y += rh+2; rh = 0; } s.x = x; s.y = y; x += s.w+2; rh = Math.max(rh,s.h); } const H = y+rh, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); for (const s of L) g.drawImage(s.k,s.x,s.y);
   const meta = {}; for (const s of L) meta[s.id] = [s.x,s.y,s.w,s.h,+s.ax.toFixed(1),+s.ay.toFixed(1)]; return { meta, H, px:PX, img:c.toDataURL('image/webp',.88), png:c.toDataURL('image/png').length }; };

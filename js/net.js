@@ -2,7 +2,7 @@
 // so a round goes on when anybody leaves.
 const Net = (() => {
 'use strict';
-const SEATS = 6, OLD = 9000, WORDS = 'KORV BOLL GOLF KIWI TROLL GRIS TUPP SVAMP KLUBBA BANAN GURKA PIZZA GLASS HATT KRONA RAKET SPADE TOFFEL BULLE KANEL ZEBRA KAKTUS VALROSS PIRAT LEMUR MANGO TIGER PANDA MUFFIN WAFFEL'.split(' ');
+const SEATS = 8, OLD = 9000, WORDS = 'KORV BOLL GOLF KIWI TROLL GRIS TUPP SVAMP KLUBBA BANAN GURKA PIZZA GLASS HATT KRONA RAKET SPADE TOFFEL BULLE KANEL ZEBRA KAKTUS VALROSS PIRAT LEMUR MANGO TIGER PANDA MUFFIN WAFFEL'.split(' ');
 const make = () => WORDS[Math.random()*WORDS.length|0]+(10+Math.random()*90|0), clean = s => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
 let me; try { me = sessionStorage.getItem('tjoff.pid'); } catch {} if (!me) { me = Math.random().toString(36).slice(2,12); try { sessionStorage.setItem('tjoff.pid',me); } catch {} }
 // on: ny(pid) somebody arrived, data(pid, m) a message, andrat() the list changed, dod(why) it did not work, uppe(ok)
@@ -13,7 +13,7 @@ function room(code, on) {
     if (links.size > 24) return c.close(); links.add(c); c.born = c.at = Date.now(); known.add(c.peer);
     c.on('open',() => { c.at = Date.now(); try { c.send(pack()); } catch {} });
     c.on('data',m => {
-      c.at = Date.now(); if (!m || typeof m !== 'object' || typeof m.i !== 'string' || m.i.length > 20 || m.i === me) return; let n; try { n = JSON.stringify(m).length; } catch { return; } if (n > 30000) return;
+      c.at = Date.now(); if (!m || typeof m !== 'object' || typeof m.i !== 'string' || m.i.length > 20 || m.i === me) return; let n; try { n = JSON.stringify(m).length; } catch { return; } if (n > 90000) return;
       const pid = c.pid = m.i; if (m.bye) { const a = alla.get(pid); if (a) { a.at = 0; } return; } let a = alla.get(pid); const fresh = !a; if (fresh) { if (alla.size >= SEATS-1) return; alla.set(pid,a = { at:0, p:{} }); } a.at = Date.now(); r.varn = false; const s = JSON.stringify(a.p); if (m.p && typeof m.p === 'object') a.p = m.p; if (fresh) on.ny(pid); if (fresh || s !== JSON.stringify(a.p)) on.andrat(); if (m.d) on.data(pid,m.d); });
     c.on('iceStateChanged',s => { if (s === 'failed') { if (!c.open) r.varn = true; links.delete(c); c.close(); on.andrat(); } }); const off = () => links.delete(c); c.on('close',off); c.on('error',off);
   }
@@ -21,7 +21,7 @@ function room(code, on) {
   function sit(n) {
     if (gone) return; if (n >= SEATS) return on.dod('fullt'); const p = peer = new Peer(id(n),window.__peer||{}); let was = false;
     p.on('open',() => { if (gone) return; tries = 0; if (!was) { was = true; r.seat = seat = n; for (let k = 0; k < SEATS; k++) dial(k); } on.uppe(true); }); p.on('connection',link);
-    p.on('disconnected',() => { if (gone || p.destroyed) return; on.uppe(false); setTimeout(() => { if (!gone && !p.destroyed && p.disconnected) p.reconnect(); },1500); });
+    p.on('disconnected',() => { if (gone || !was || p !== peer || p.destroyed) return; on.uppe(false); setTimeout(() => { if (!gone && !p.destroyed && p.disconnected) p.reconnect(); },1500); });
     p.on('error',e => { if (gone || p !== peer) return; const t = e.type;
       if (t === 'peer-unavailable') { const k = String(e.message).match(/tjoff1-\S+/); for (const c of links) if (!c.open && k && c.peer === k[0]) { links.delete(c); known.delete(c.peer); } return; }
       if (t === 'unavailable-id') { if (was) return; p.destroy(); return sit(n+1); } if (t === 'browser-incompatible') return on.dod('gammal'); if (!was) { p.destroy(); if (++tries > 4) return on.dod('natet'); setTimeout(() => sit(n),1200*tries); } });

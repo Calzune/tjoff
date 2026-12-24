@@ -40,7 +40,7 @@ class Mark {
       const c = this.light = document.createElement('canvas'); c.width = w.nx; c.height = w.ny; const x = c.getContext('2d'), d = x.createImageData(w.nx,w.ny), h = w.hgt; for (let j = 0; j < w.ny; j++) for (let i = 0; i < w.nx; i++) { const o = j*w.nx+i, gx = (h[Math.min(w.nx-1,i+1)+j*w.nx]-h[Math.max(0,i-1)+j*w.nx])/(2*F), gy = (h[Math.min(w.ny-1,j+1)*w.nx+i]-h[Math.max(0,j-1)*w.nx+i])/(2*F), v = gx*.75+gy*1.05, q = o*4; d.data[q] = d.data[q+1] = d.data[q+2] = v > 0 ? 255 : 0; if (v < 0) d.data[q+2] = 30; d.data[q+3] = Math.min(150,Math.abs(v)*(v > 0 ? 330 : 300)); } x.putImageData(d,0,0); }
   }
   deco() { // little things on the ground: flowers, tufts, pebbles
-    const w = this.w, out = [], sea = w.theme === 1; for (let j = 0; j*22 < w.h; j++) for (let i = 0; i*22 < w.w; i++) { const h = hash(i,j,91+w.theme); if ((h&255) > (w.theme === 5 ? 26 : 74)) continue; const x = i*22+(h>>>8&15), y = j*22+(h>>>12&15), m = Core.at(w,x,y); if (Core.zone(w,x,y) || m === M.vatten || m === M.tra || m === M.sand || m === M.is || m === M.fair && (h>>>28) > 1 || m === M.plat) continue; if (sea && Core.at(w,x,y+10) === M.vatten) continue; if (noise(x/90,y/90,5) < -.15 && (h>>>26&3)) continue; out.push([x,y,h>>>16&15,m]); } return out;
+    const w = this.w, out = [], sea = w.theme === 1; for (let j = 0; j*22 < w.h; j++) for (let i = 0; i*22 < w.w; i++) { const h = hash(i,j,91+w.theme); if ((h&255) > (w.theme === 5 ? 26 : 74)) continue; const x = i*22+(h>>>8&15), y = j*22+(h>>>12&15), m = Core.at(w,x,y); if (sea && (x > w.w-20 || y > w.h-20) || Core.zone(w,x,y) || m === M.vatten || m === M.tra || m === M.sand || m === M.is || m === M.fair && (h>>>28) > 1 || m === M.plat) continue; if (sea && Core.at(w,x,y+10) === M.vatten) continue; if (noise(x/90,y/90,5) < -.15 && (h>>>26&3)) continue; out.push([x,y,h>>>16&15,m]); } return out;
   }
   tile(i, j) { const k = j*this.cols+i; let t = this.tiles.get(k); if (!t) { t = this.paint(i,j); this.tiles.set(k,t); } return t; }
   drop() { for (const c of this.tiles.values()) c.width = 0; this.tiles.clear(); }
@@ -51,6 +51,7 @@ class Mark {
     if (!sea) { wash(P.bas[0],P.bas[1],46); if (P.neon) this.gator(x,X0,Y0); else pat(ground,w.theme === 3 ? .8 : 1); }
     for (const l of this.lay) { x.save();
       if (l.m === M.vatten) { // a hole in the ground: the moving water shows through
+        const land = sea && this.lay.find(q => q.n === 'land'); if (land) x.clip(land.p,'evenodd'); // no shore out at sea
         x.save(); x.lineJoin = 'round'; x.strokeStyle = P.neon ? P.vat[2] : dark(P.jord,.1); x.globalAlpha = P.neon ? .9 : .55; x.lineWidth = P.neon ? 4 : 9; if (P.neon) { x.shadowColor = P.vat[2]; x.shadowBlur = 14*S; } x.stroke(l.p); x.restore();
         x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.fill(l.p,'evenodd'); x.globalCompositeOperation = 'source-over'; x.clip(l.p,'evenodd'); x.lineJoin = 'round';
         x.save(); x.translate(0,2); x.strokeStyle = P.jord; x.lineWidth = 17; x.stroke(l.p); x.translate(0,4); x.strokeStyle = P.jord2; x.globalAlpha = .55; x.lineWidth = 6; x.stroke(l.p); x.restore(); x.save(); x.translate(0,5); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 24; x.globalCompositeOperation = 'destination-over'; x.stroke(l.p); x.strokeStyle = P.vat[2]; x.globalAlpha = .38; x.lineWidth = 48; x.stroke(l.p); x.restore();

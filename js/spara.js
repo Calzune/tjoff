@@ -3,7 +3,7 @@ const Spara = (() => {
 'use strict';
 const P = typeof Pryl !== 'undefined' ? Pryl : require('./pryl.js'), KEY = 'tjoff.1';
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k,v); } catch {} } };
-const ny = () => ({ v:1, namn:'', look:P.std(), mynt:0, ager:{}, stat:{}, bast:{}, st:{}, set:{ ljud:1, vib:1, kval:'auto', fps:0 }, dag:{ d:'', best:0, rad:0 }, upp:{ d:'', L:[] }, tagit:{}, tips:{}, sista:0, rum:{ race:0, items:1, v:0, n:3, bot:0, niva:1 }, visat:{} });
+const slh = n => Math.random()*n|0, ny = () => ({ v:1, namn:'', look:{ ...P.std(), hud:slh(5), har:slh(P.HAR.length), fris:slh(P.FRIS.length) }, mynt:0, ager:{}, stat:{}, bast:{}, st:{}, set:{ ljud:1, vib:1, kval:'auto', fps:0 }, dag:{ d:'', best:0, rad:0 }, upp:{ d:'', L:[] }, tagit:{}, tips:{}, sista:0, rum:{ race:0, items:1, v:0, n:3, bot:0, niva:1 }, visat:{} });
 const int = (v, a, b) => { v = Math.floor(+v); return v >= a && v <= b ? v : a; };
 const look = l => { const o = P.std(); if (l && typeof l === 'object') { for (const k in P.KAT) o[k] = int(l[k],0,P.KAT[k].i.length-1); o.hud = int(l.hud,0,P.HUD.length-1); o.har = int(l.har,0,P.HAR.length-1); o.fris = int(l.fris,0,P.FRIS.length-1); } return o; };
 const namn = s => String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>]/g,'').trim().slice(0,12);

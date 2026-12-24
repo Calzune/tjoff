@@ -1,0 +1,19 @@
+{
+  "name": "Tjoff",
+  "short_name": "Tjoff",
+  "description": "Golf uppifrån för upp till fyra telefoner. Alla slår samtidigt.",
+  "lang": "sv",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2fae62",
+  "theme_color": "#12352b",
+  "categories": ["games"],
+  "icons": [
+    { "src": "img/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/ikon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

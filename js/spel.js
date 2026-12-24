@@ -3,7 +3,7 @@
 const Spel = (() => {
 'use strict';
 const { TPS, CLUBS, ITEMS, MAT, zone, at, Sim, Solo } = Core, { clamp, lerp } = Vy, D = () => Spara.d, KMS = TPS/1000, LAG = 34;
-let vy, S = null, w = null, sim = null, me = -1, net = null, lage = '', key = '', off = 0, synk = true, best = [], paus = 0, pausat = 0, last = 0, demo = null, hud = 0, tur = null, vantar = 0, drag = null, pan = null, karta = false, intro = 0, slutAt = 0, klart = [], bot = {}, sk = {}, fore = [], solo, still, titta = -1, borta = new Map(), uppe = 0, vantaS = 0, sent = 0, aimSent = '', lon = '', langsam = 0, snabb = 0, kvar = '', hjalp = 0;
+let vy, S = null, w = null, sim = null, me = -1, net = null, lage = '', key = '', off = 0, synk = true, best = [], paus = 0, pausat = 0, last = 0, demo = null, hud = 0, tur = null, vantar = 0, drag = null, pan = null, karta = false, intro = 0, slutAt = 0, klart = [], bot = {}, sk = {}, fore = [], solo, still, titta = -1, borta = new Map(), uppe = 0, vantaS = 0, sent = 0, aimSent = '', lon = '', langsam = 0, snabb = 0, kvar = '', hjalp = 0, introT = 0;
 const pid = Net.me, UI = () => Meny, host = () => !net || S && S.host === pid, ledig = () => !sim || sim.s.over;
 const nu = () => net ? Date.now()+off : (paus || performance.now())-pausat;
 const spec = i => { const q = S.lista[i]; return typeof q === 'number' ? Hal[q] : Bana.slump(q[0],q[1]); };
@@ -18,7 +18,7 @@ function lokal(l, o) { // o: lista, set, bot
 }
 function starta() { // a new hole
   key = S.seed+':'+S.i; demo = null; w = Bana.build(spec(S.i)); const n = S.ros.length, sol = n === 1 && !net; sim = new Sim(w,{ n, items:!!S.set.items && n > 1, race:!!S.set.race, seed:S.seed+S.i, wait:n > 1 ? S.set.race ? 30 : 75 : 0, extra:sol ? 8 : 6, cap:n > 1 ? 420 : 0 }); if (!net) S.t0 = nu();
-  me = S.ros.findIndex(p => p.i === pid); vy.hole(w,S.ros); solo = new Solo({ ...w, wx:0, wy:0 }); klart = S.ros.map(() => 0); fore = S.ros.map(() => 0); bot = {}; sk = {}; tur = null; drag = pan = null; karta = false; vantar = 0; slutAt = 0; titta = -1; intro = .01; still = 0; aimSent = ''; Ai.field(w);
+  me = S.ros.findIndex(p => p.i === pid); vy.hole(w,S.ros); solo = new Solo({ ...w, wx:0, wy:0 }); klart = S.ros.map(() => 0); fore = S.ros.map(() => 0); bot = {}; sk = {}; tur = null; drag = pan = null; karta = false; vantar = 0; slutAt = 0; titta = -1; intro = .01; introT = performance.now(); still = 0; aimSent = ''; Ai.field(w);
   try { const L = JSON.parse(sessionStorage.getItem('tjoff.logg')); if (net && L && L.key === key) for (const e of L.ev) ta(e); } catch {} if (vantaL && vantaL.key === key) for (const e of vantaL.ev) ta(e); vantaL = null;
   vy.look(w.cup.x,w.cup.y,vy.nara); vy.jump(); vy.warm(8); Ljud.luft(w.theme); UI().hal(S,w,me); hud = 0; if (nu()-S.t0 > 4000) intro = 9;
 }
@@ -62,7 +62,7 @@ function tryck(c) {
 function kamera(dt) {
   const z0 = vy.nara, G = z0*1.12; if (karta) return vy.look(w.w/2,w.h/2,Math.min(vy.W/w.w,(vy.H-150)/w.h),6);
   if (intro < 9) { // from the hole back to the tee
-    intro += dt; const T = 2.7, p = clamp((intro-.7)/T,0,1), e = p*p*(3-2*p), L = w.line, q = (1-e)*(L.length-1), i = Math.min(L.length-2,q|0), f = q-i; let x = lerp(L[i][0],L[i+1][0],f), y = lerp(L[i][1],L[i+1][1],f); const c = clamp(1-e*4,0,1); x = lerp(x,w.cup.x,c); y = lerp(y,w.cup.y,c)-e*e*110; vy.look(x,y,z0*.95,9); if (p >= 1) { intro = 9; if (sim.s.k < 700) UI().redo(); hud = 0; } return; }
+    intro += Math.min(.3,(performance.now()-introT)/1000); introT = performance.now(); const T = 2.7, p = clamp((intro-.7)/T,0,1), e = p*p*(3-2*p), L = w.line, q = (1-e)*(L.length-1), i = Math.min(L.length-2,q|0), f = q-i; let x = lerp(L[i][0],L[i+1][0],f), y = lerp(L[i][1],L[i+1][1],f); const c = clamp(1-e*4,0,1); x = lerp(x,w.cup.x,c); y = lerp(y,w.cup.y,c)-e*e*110; vy.look(x,y,z0*.95,9); if (p >= 1) { intro = 9; if (sim.s.k < 700) UI().redo(); hud = 0; } return; }
   if (pan) { if (pan.cx !== undefined) vy.look(pan.cx,pan.cy,pan.cz,16); if (pan.lift && (pan.t += dt) > (kan() ? .9 : 1.6) || !pan.lift && kan() && pan.cx === undefined && (pan.t += dt) > 30) pan = null; return; }
   const s = sim.s; let i = me, b = boll(); if (!b || b.d && s.k-b.d > 200) { let bi = -1, bd = 1e9; s.b.forEach((o, j) => { if (o.d || j === me) return; const d = Math.hypot(o.x-w.cup.x,o.y-w.cup.y)-(o.r ? 0 : 260)-(j === titta ? 180 : 0); if (d < bd) { bd = d; bi = j; } }); if (bi >= 0) { i = titta = bi; b = s.b[bi]; } } if (!b) return vy.look(w.cup.x,w.cup.y,z0,2);
   const moving = !b.r && !b.d, on = zone(w,b.x,b.y), cd = Math.hypot(w.cup.x-b.x,w.cup.y-b.y); if (b.d) return vy.look(w.cup.x,w.cup.y-8,G*1.12,4);
@@ -99,7 +99,7 @@ function handelse(e) {
   else if (e.t === 'plask') { if (mig || e.v > -1) Ljud.S.plask(); if (mig) { rakna('plask'); UI().sag('Plask! Ett extra slag',me); } } else if (e.t === 'ute' && mig) { Ljud.S.ute(); UI().sag('Utanför banan. Ett extra slag',me); } else if (e.t === 'lada') { if (mig) { Ljud.S.lada(); UI().fick(e.v); } } else if (e.t === 'sak') { Ljud.S.sak(); if (mig) rakna('sak'); else UI().sag(S.ros[e.p].n+' använder '+ITEMS[e.v].n,e.p,ITEMS[e.v].id); } else if (Ljud.S[e.t] && (mig || e.v > 60)) Ljud.S[e.t]((e.v||100)*fv);
 }
 function fart(ms) { // fewer dots on the screen when the phone cannot keep up
-  if (ms > 200) return; vy.ms = vy.ms*.95+ms*.05; const q = D().set.kval; if (q !== 'auto') { const v = q === 'lag' ? .55 : 1; if (vy.q !== v) vy.size(v); return; } if (vy.ms > 23) { snabb = 0; if (++langsam > 80 && vy.q > .5) { langsam = 0; vy.ms = 16; vy.size(Math.max(.5,vy.q-.16)); } } else { langsam = Math.max(0,langsam-1); }
+  if (ms > 400) return; vy.ms = vy.ms*.94+ms*.06; const q = D().set.kval; if (q !== 'auto') { const v = q === 'lag' ? .55 : 1; if (vy.q !== v) vy.size(v); return; } if (vy.ms > 23) { langsam += ms; if (langsam > 1600 && vy.q > .5) { langsam = 0; const v = Math.max(.5,vy.q-(vy.ms > 45 ? .34 : .17)); vy.ms = 16; vy.size(v); try { localStorage.setItem('tjoff.q',v+' '+Date.now()); } catch {} } } else langsam = Math.max(0,langsam-ms*2);
 }
 
 // ---- the end of a hole ---- only the host decides
@@ -129,9 +129,9 @@ const medlemmar = () => { const L = [jag()]; if (net) for (const [i,v] of net.al
 function anslut(code) {
   lamna(true); lage = 'van'; S = null; sim = null; synk = false; best = []; uppe = 0; vantaS = 0; borta.clear();
   net = Net.room(code,{ ny(p) { if (S) net.till(p,{ S, L:sim ? { key, ev:sim.ev } : undefined }); }, puls:() => ({ S:S && S.host === pid ? S : undefined, L:sim && S && S.ph === 'hal' ? { key, ev:sim.ev } : undefined }), data:tala, andrat:folk, uppe(ok) { if (ok && !uppe) uppe = Date.now(); UI().natet(ok); }, dod(v) { const c = net; net = null; if (c) c.close(); lamna(); UI().fel(v); } });
-  net.visa({ n:D().namn, l:D().look, r:'' }); klocka = setInterval(slag,500);
+  net.visa({ n:D().namn, l:D().look, r:'', v:typeof VERSION === 'string' ? VERSION : '' }); klocka = setInterval(slag,500);
 }
-let klocka = 0;
+let klocka = 0; const olika = new Set();
 function slag() { // twice a second in a room: who is in charge, what time is it
   if (!net) return clearInterval(klocka); const now = Date.now(), A = net.alla; if (!S) { if (uppe && !A.size && now-uppe > (net.seat ? 6500 : 1800) || uppe && now-uppe > 12000) { synk = true; S = { rev:1, host:pid, ph:'lobby', set:{ ...D().rum }, seed:0, lista:[], i:0, t0:0, t1:0, ros:[], tot:[], pts:[] }; folk(); UI().rum(S); net.send({ S }); } return; }
   if (S.host !== pid && !A.has(S.host)) { const L = [...S.ros.filter(p => !p.b).map(p => p.i),pid].filter(i => i === pid || A.has(i)); if (L[0] === pid && synk) nyttS({}); }
@@ -147,6 +147,7 @@ function tala(p, m) { // somebody says something
   if (Number.isInteger(m.r)) pratat(S && S.ros.findIndex(o => o.i === p),m.r); if (m.hej && S && S.host === pid && S.ph !== 'lobby') { const i = S.ros.findIndex(o => o.i === p); if (i >= 0) nyttS({ ros:S.ros.map((o, j) => j === i ? { ...o, ute:1 } : o) }); }
 }
 function folk() { // the list of people changed
+  if (net && typeof VERSION === 'string') for (const [i,v] of net.alla) if (v.p.v && v.p.v !== VERSION && !olika.has(i)) { olika.add(i); UI().gammal(Spara.namn(v.p.n)||'En spelare'); }
   if (!net || !S) return; if (S.host === pid && S.ph === 'lobby') { const M = medlemmar(), old = S.ros.filter(o => !o.b && M.some(m => m.i === o.i)).map(o => M.find(m => m.i === o.i)), L = [...old,...M.filter(m => !old.some(o => o.i === m.i))].slice(0,4), ros = [...L,...botar(Math.min(S.set.bot,4-L.length),S.set.niva,7,L.map(o => o.n))]; if (JSON.stringify(ros) !== JSON.stringify(S.ros)) nyttS({ ros }); } UI().uppdatera(S);
 }
 function stall(o) { if (!S || !host()) return; Object.assign(D().rum,o); Spara.spara(); nyttS({ set:{ ...S.set, ...o } }); if (net) folk(); }
@@ -159,7 +160,7 @@ function pausa(v) { if (net || !sim) return; if (v && !paus) paus = performance.
 // ---- a quiet flight over a hole behind the menus ----
 function hem(id) { const v = Math.min(5,D().sista/9|0), h = Hal[id ?? v*9+(Date.now()/6e4|0)%9]; if (demo && demo.h === h) return; w = Bana.build(h); demo = { h, t:0, sim:{ s:{ b:[], k:0, coin:w.coins.map(() => 0), box:w.boxes.map(() => 0), bomb:[] }, o:{ items:false }, max:9 } }; me = -1; vy.hole(w,[]); const q = w.line[0]; vy.look(q[0],q[1]-120,vy.nara*1.05); vy.jump(); }
 function demoBild(dt) { const d = demo, L = w.line; d.t += dt; d.sim.s.k = d.t*TPS|0; const f = .5-.5*Math.cos(d.t*.045), q = f*(L.length-1), i = Math.min(L.length-2,q|0); vy.look(lerp(L[i][0],L[i+1][0],q-i),lerp(L[i][1],L[i+1][1],q-i)-60,vy.nara*1.05,1.4); vy.warm(1); vy.draw(dt,{ sim:d.sim, f:0, me:-1, aim:{ a:0, w:0 }, sk:{} }); }
-function start(c) { vy = new Vy.Vy(c); vy.prat = {}; vy.size(); tryck(c); addEventListener('resize',() => { vy.size(); if (vy.mark && Math.abs(vy.mark.s-Math.min(2.5,Math.max(1.4,vy.d*vy.nara*1.02))) > .5) vy.mark = new Mark.Mark(w,Math.min(2.5,Math.max(1.4,vy.d*vy.nara*1.02)),Bild); }); hem(); requestAnimationFrame(t => { last = t; bild(t); }); }
+function start(c) { vy = new Vy.Vy(c); vy.prat = {}; let q0 = 1; try { const [v,t] = (localStorage.getItem('tjoff.q')||'').split(' ').map(Number); if (v >= .5 && v < 1 && Date.now()-t < 12096e5) q0 = v; } catch {} vy.size(q0); tryck(c); addEventListener('resize',() => { vy.size(); if (vy.mark && Math.abs(vy.mark.s-Math.min(2.5,Math.max(1.4,vy.d*vy.nara*1.02))) > .5) { vy.mark.drop(); vy.mark = new Mark.Mark(w,Math.min(2.5,Math.max(1.4,vy.d*vy.nara*1.02)),Bild); } }); hem(); requestAnimationFrame(t => { last = t; bild(t); }); }
 return { start, lokal, anslut, lamna, nasta, stall, kor, sak, prata, pausa, stallning, hem, SNACK, lista,
   igen() { if (net || !S) return; S = { ...S, seed:slumpseed(), ph:'hal', rev:S.rev+1, tot:S.tot.slice(0,S.i), pts:S.pts.slice(0,S.i) }; starta(); }, klubba(c) { if (tur && c < 3 && tur.c < 3) { tur.c = c; if (tur.w > 0) forhand(); hud = 0; } }, skruv(s) { if (tur) { tur.s = s; hud = 0; } }, kartan() { karta = !karta; pan = null; hud = 0; }, redo() { if (net) net.visa({ r:key }); else nasta(); }, lobby() { if (net && host()) nyttS({ ph:'lobby', ros:[], tot:[], pts:[] }); if (net && host()) folk(); }, look() { if (net) net.visa({ n:D().namn, l:D().look }); }, hjalp(v) { hjalp = v; },
   get S() { return S; }, get net() { return net; }, get lage() { return lage; }, get host() { return host(); }, get me() { return me; }, get sim() { return sim; }, get w() { return w; }, get vy() { return vy; }, get tur() { return tur; }, get synk() { return synk; }, get nu() { return nu(); }, get key() { return key; }, get kan() { return !!sim && kan(); } };

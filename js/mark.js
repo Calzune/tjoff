@@ -12,9 +12,9 @@ const PAL = [
 
 // ---- outlines out of the fields ----
 function outline(f, nx, ny) {
-  const at = (i, j) => i < 0 || j < 0 || i >= nx || j >= ny ? -8 : Math.max(-30,Math.min(30,f[j*nx+i])), W = nx+3, next = new Map(), pt = new Map();
-  const H = (i, j) => { const k = 2*((j+1)*W+i+1); if (!pt.has(k)) { const a = at(i,j), b = at(i+1,j); pt.set(k,[(i+a/(a-b))*F,j*F]); } return k; }, V = (i, j) => { const k = 2*((j+1)*W+i+1)+1; if (!pt.has(k)) { const a = at(i,j), b = at(i,j+1); pt.set(k,[i*F,(j+a/(a-b))*F]); } return k; };
-  for (let j = -1; j < ny; j++) for (let i = -1; i < nx; i++) {
+  const E = 5, at = (i, j) => i < -E || j < -E || i >= nx+E || j >= ny+E ? -8 : Math.max(-30,Math.min(30,f[Math.max(0,Math.min(ny-1,j))*nx+Math.max(0,Math.min(nx-1,i))])), W = nx+E*2+3, /* a lake at the edge goes on outside the picture */ next = new Map(), pt = new Map();
+  const H = (i, j) => { const k = 2*((j+E+1)*W+i+E+1); if (!pt.has(k)) { const a = at(i,j), b = at(i+1,j); pt.set(k,[(i+a/(a-b))*F,j*F]); } return k; }, V = (i, j) => { const k = 2*((j+E+1)*W+i+E+1)+1; if (!pt.has(k)) { const a = at(i,j), b = at(i,j+1); pt.set(k,[i*F,(j+a/(a-b))*F]); } return k; };
+  for (let j = -E-1; j < ny+E; j++) for (let i = -E-1; i < nx+E; i++) {
     const c = (at(i,j) > 0 ? 8 : 0)|(at(i+1,j) > 0 ? 4 : 0)|(at(i+1,j+1) > 0 ? 2 : 0)|(at(i,j+1) > 0 ? 1 : 0); if (!c || c === 15) continue; const t = () => H(i,j), b = () => H(i,j+1), l = () => V(i,j), r = () => V(i+1,j), go = (p, q) => next.set(p,q);
     if (c === 1) go(b(),l()); else if (c === 2) go(r(),b()); else if (c === 3) go(r(),l()); else if (c === 4) go(t(),r()); else if (c === 5) { go(t(),l()); go(b(),r()); } else if (c === 6) go(t(),b()); else if (c === 7) go(t(),l()); else if (c === 8) go(l(),t()); else if (c === 9) go(b(),t()); else if (c === 10) { go(l(),b()); go(r(),t()); } else if (c === 11) go(r(),t()); else if (c === 12) go(l(),r()); else if (c === 13) go(b(),r()); else go(l(),b());
   }
@@ -52,7 +52,7 @@ class Mark {
     for (const l of this.lay) { x.save();
       if (l.m === M.vatten) { // a hole in the ground: the moving water shows through
         x.save(); x.lineJoin = 'round'; x.strokeStyle = P.neon ? P.vat[2] : dark(P.jord,.1); x.globalAlpha = P.neon ? .9 : .55; x.lineWidth = P.neon ? 4 : 9; if (P.neon) { x.shadowColor = P.vat[2]; x.shadowBlur = 14*S; } x.stroke(l.p); x.restore();
-        x.globalCompositeOperation = 'destination-out'; x.fill(l.p,'evenodd'); x.globalCompositeOperation = 'source-over'; x.clip(l.p,'evenodd'); x.lineJoin = 'round';
+        x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.fill(l.p,'evenodd'); x.globalCompositeOperation = 'source-over'; x.clip(l.p,'evenodd'); x.lineJoin = 'round';
         x.save(); x.translate(0,2); x.strokeStyle = P.jord; x.lineWidth = 17; x.stroke(l.p); x.translate(0,4); x.strokeStyle = P.jord2; x.globalAlpha = .55; x.lineWidth = 6; x.stroke(l.p); x.restore(); x.save(); x.translate(0,5); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 24; x.globalCompositeOperation = 'destination-over'; x.stroke(l.p); x.strokeStyle = P.vat[2]; x.globalAlpha = .38; x.lineWidth = 48; x.stroke(l.p); x.restore();
       } else if (l.n === 'land') {
         x.lineJoin = 'round'; x.strokeStyle = P.vat[2]; x.globalAlpha = .3; x.lineWidth = 62; x.stroke(l.p); x.globalAlpha = .4; x.lineWidth = 34; x.stroke(l.p); x.globalAlpha = .9; x.strokeStyle = '#fff'; x.lineWidth = 17; x.save(); x.translate(0,7); x.stroke(l.p); x.restore(); x.globalAlpha = 1;

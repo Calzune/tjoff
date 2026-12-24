@@ -2,6 +2,7 @@
 // pris: coins. krav: [stat, amount] gives it for free when reached.
 const Pryl = (() => {
 const STAT = { hal:'Klara {n} hål', birdie:'Gör {n} birdies eller bättre', eagle:'Gör {n} eagles eller bättre', chip:'Slå i bollen utifrån green {n} gånger', plask:'Plaska i vattnet {n} gånger', vinst:'Vinn {n} rundor mot andra', knuff:'Knuffa andras bollar {n} gånger', mynt:'Plocka {n} mynt på banorna', dag:'Spela dagens bana {n} dagar', stjarna:'Samla {n} stjärnor', v0:'Klara alla hål på Sommarängen', v1:'Klara alla hål i Skärgården', v2:'Klara alla hål i Fjällvärlden', v3:'Klara alla hål i Kaktusdalen', v4:'Klara alla hål på Nöjesfältet', v5:'Klara alla hål i Neonstaden', sak:'Använd {n} föremål' };
+const krav = (t, n) => n === 1 && { birdie:'Gör en birdie', eagle:'Gör en eagle eller bättre', chip:'Slå i bollen utifrån green', vinst:'Vinn en runda mot andra' }[t] || STAT[t].replace('{n}',n);
 const KAT = {
  kl:{ n:'Klubbor', i:[
   { n:'Trotjänaren', f:'std', a:'#c9d1db', b:'#39424f' }, { n:'Röda faran', f:'std', a:'#e8eef5', b:'#ff3f3f', pris:120 }, { n:'Havsblå', f:'std', a:'#bfe8ff', b:'#1f7fe0', pris:120 }, { n:'Farfars träklubba', f:'std', a:'#8a5a33', b:'#c98a4e', pris:160 },
@@ -34,6 +35,6 @@ const HUD = ['#ffd9b8','#f3bd92','#d99a6c','#a96a42','#7a4a2e','#8fd66b','#8fc7f
 const RUTA = ['#ff4d3d','#2f8cf0','#ffb21e','#9a5cf0'], NAMN = ['Birdie-Bosse','Putt-Pia','Bunker-Berra','Wedge-Vera','Fore-Frida','Eagle-Elis','Slice-Sixten','Green-Greta','Bogey-Britt','Tee-Tore'];
 const std = () => ({ kl:0, bo:0, ha:1, tr:0, by:0, sp:0, ma:0, hud:1, har:0, fris:0 });
 const slump = r => { const o = {}; for (const k in KAT) o[k] = r()*KAT[k].i.length|0; o.hud = r()*5|0; o.har = r()*HAR.length|0; o.fris = r()*FRIS.length|0; return o; };
-return { KAT, STAT, HUD, HAR, FRIS, RUTA, NAMN, std, slump, get:(k, i) => KAT[k].i[i]||KAT[k].i[0] };
+return { KAT, STAT, krav, HUD, HAR, FRIS, RUTA, NAMN, std, slump, get:(k, i) => KAT[k].i[i]||KAT[k].i[0] };
 })();
 if (typeof module !== 'undefined') module.exports = Pryl;
